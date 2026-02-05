@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Enigma I</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Special+Elite&display=swap');
+
+body {
+    background-color: #f4eee1;
+    color: #3b2f2f;
+    font-family: 'Special Elite', Courier, monospace;
+    line-height: 1.6;
+    margin: 0;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+.enigma {
+    width: 720px;
+    max-width: 95%;
+    background: rgba(244,238,225,0.95);
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: 0 30px 70px rgba(0,0,0,0.65);
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 22px;
+    color: #5a3e36;
+    text-shadow: 1px 1px 0px #e3d7c2;
+}
+
+.card {
+    background: linear-gradient(180deg,#f4eee1,#e3d7c2);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 18px;
+    border: 1px solid #8b5e3c;
+}
+
+label {
+    font-size: 13px;
+    opacity: 0.85;
+    margin-bottom: 6px;
+    display: block;
+    color: #3b2f2f;
+}
+
+textarea,input,select {
+    width: 100%;
+    border-radius: 10px;
+    border: 1px solid #8b5e3c;
+    padding: 10px;
+    background: #f4eee1;
+    color: #3b2f2f;
+}
+
+textarea { height: 90px; resize: none; }
+
+.rotor-grid {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 18px;
+    text-align: center;
+}
+
+.rotor-col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.input-group {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.input-group label {
+    font-size: 11px;
+    margin-bottom: 2px;
+    color: #5a3e36;
+}
+
+.section-title {
+    text-align: center;
+    font-size: 13px;
+    opacity: 0.7;
+    margin: 12px 0 6px;
+}
+
+.rotor-display {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    margin-top: 18px;
+}
+
+.rotor {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: radial-gradient(circle at top,#8b5e3c,#f4eee1);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 22px;
+    font-weight: 700;
+    transition: transform 0.4s ease;
+}
+
+.rotor.spin { transform: rotate(360deg); }
+
+.warning {
+    color: #f87171;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+    display: none;
+    margin-bottom: 14px;
+}
+
+.button-group {
+    display: flex;
+    gap: 14px;
+    margin: 26px 0;
+}
+
+button {
+    flex: 1;
+    padding: 14px;
+    border: none;
+    border-radius: 14px;
+    font-size: 15px;
+    cursor: pointer;
+    color: white;
+    font-family: 'Special Elite', Courier, monospace;
+}
+
+.primary {
+    background: linear-gradient(180deg,#a67c52,#5a3e36);
+}
+
+.secondary {
+    background: #8b5e3c;
+    color: #f4eee1;
+}
+
+img {
+    filter: sepia(0.5) contrast(1.1);
+    max-width: 100%;
+    height: auto;
+}
+
+.container {
+    max-width: 900px;
+    margin: auto;
+    padding: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="enigma">
+<h1>Enigma I</h1>
+
+<div class="card">
+<label>Language</label>
+<select id="language">
+  <option value="ENG" selected>English</option>
+  <option value="HEB">Hebrew</option>
+</select>
+</div>
+
+<div class="card">
+<label>Input</label>
+<textarea id="userInput"></textarea>
+</div>
+
+<div class="card">
+<label>Plugboard (AB CD EF)</label>
+<input id="pbSettings">
+</div>
+
+<div id="rotorWarning" class="warning">
+ROTOR ERROR: CHOOSE THREE DIFFERENT TYPES
+</div>
+
+<div class="card">
+<div class="rotor-grid">
+<div class="rotor-col">
+<label>Left Rotor</label>
+<select id="selL" onchange="validateRotors()"><option>I</option><option>II</option><option>III</option></select>
+<div class="input-group">
+    <label>Position</label>
+    <input id="posL" value="A" maxlength="1">
+</div>
+<div class="input-group">
+    <label>Ring</label>
+    <input id="rngL" value="A" maxlength="1">
+</div>
+</div>
+
+<div class="rotor-col">
+<label>Middle Rotor</label>
+<select id="selM" onchange="validateRotors()"><option value="II" selected>II</option><option value="I">I</option><option value="III">III</option></select>
+<div class="input-group">
+    <label>Position</label>
+    <input id="posM" value="A" maxlength="1">
+</div>
+<div class="input-group">
+    <label>Ring</label>
+    <input id="rngM" value="A" maxlength="1">
+</div>
+</div>
+
+<div class="rotor-col">
+<label>Right Rotor</label>
+<select id="selR" onchange="validateRotors()"><option value="III" selected>III</option><option value="I">I</option><option value="II">II</option></select>
+<div class="input-group">
+    <label>Position</label>
+    <input id="posR" value="A" maxlength="1">
+</div>
+<div class="input-group">
+    <label>Ring</label>
+    <input id="rngR" value="A" maxlength="1">
+</div>
+</div>
+</div>
+
+<div class="section-title">Rotor Windows</div>
+
+<div class="rotor-display">
+<div class="rotor" id="viewL">A</div>
+<div class="rotor" id="viewM">A</div>
+<div class="rotor" id="viewR">A</div>
+</div>
+</div>
+
+<div class="card">
+<label>Reflector (UKW)</label>
+<select id="selRef">
+<option value="B">UKW-B</option>
+<option value="A">UKW-A</option>
+<option value="C">UKW-C</option>
+</select>
+</div>
+
+<div class="button-group">
+<button class="primary" onclick="startCipher()">Encrypt / Decrypt</button>
+<button class="secondary" onclick="killAndReset()">Reset</button>
+</div>
+
+<div class="card">
+<label>Output</label>
+<textarea id="resultOutput" readonly></textarea>
+</div>
+</div>
+
+<script>
+const ENG = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const HEB = "אבגדהוזחטיכלמנסעפצקרשת";
+
+const W_eng = {
+    I: { w: "EKMFLGDQVZNTOWYHXUSPAIBRCJ", n: "Q" },
+    II: { w: "AJDKSIRUXBLHWTMCQGZNPYFVOE", n: "E" },
+    III: { w: "BDFHJLCPRTXVZNYEIWGAKMUSQO", n: "V" }
+};
+const R_eng = {
+    A: "EJMZALYXVBWFCRQUONTSPIKHGD",
+    B: "YRUHQSLDPXNGOKMIEBFZCWVJAT",
+    C: "FVPJIAOYEDRZXWGCTKUQSBNMHL"
+};
+
+const W_heb = {
+    I: { w: "גדהוזחטיכלמנסעפצקרשאב", n: "ד" },
+    II: { w: "טיכלמנסעפצקרשאבגדהוזח", n: "ח" },
+    III: { w: "למנסעפצקרשאבגדהוזחטי", n: "ט" }
+};
+const R_heb = {
+    A: "שאבגדהוזחטיכלמנסעפצקר",
+    B: "למנסעפצקרשאבגדהוזחטי",
+    C: "טיכלמנסעפצקרשאבגדהוזח"
+};
+
+let runId = 0, running = false;
+
+function validateRotors() {
+    let ok = selL.value !== selM.value && selL.value !== selR.value && selM.value !== selR.value;
+    rotorWarning.style.display = ok ? "none" : "block";
+    return ok;
+}
+
+function plugs(ALPH) {
+    let m = {}, t = pbSettings.value.toUpperCase().replace(/[^A-Zאבגדהוזחטיכלמנסעפצקרשת]/g, "");
+    if (!t) return {};
+    if (t.length % 2 !== 0) return null;
+    for (let i = 0; i < t.length; i += 2) {
+        let a = t[i], b = t[i + 1];
+        if (a === b || m[a] || m[b]) return null;
+        m[a] = b; m[b] = a;
+    }
+    return m;
+}
+
+function step(p, r, ALPH) {
+    let mStep = ALPH[p[1]] === r[1].n;
+    let rStep = ALPH[p[2]] === r[2].n;
+
+    if (mStep) {
+        p[0] = (p[0] + 1) % ALPH.length;
+        p[1] = (p[1] + 1) % ALPH.length;
+    } else if (rStep) {
+        p[1] = (p[1] + 1) % ALPH.length;
+    }
+    p[2] = (p[2] + 1) % ALPH.length;
+}
+
+function enc(c, p, rs, r, ref, ALPH) {
+    let i = ALPH.indexOf(c);
+    for (let j = 2; j >= 0; j--) {
+        let shift = (p[j] - rs[j] + ALPH.length) % ALPH.length;
+        i = (i + shift) % ALPH.length;
+        i = ALPH.indexOf(r[j].w[i]);
+        i = (i - shift + ALPH.length) % ALPH.length;
+    }
+    i = ALPH.indexOf(ref[i]);
+    for (let j = 0; j < 3; j++) {
+        let shift = (p[j] - rs[j] + ALPH.length) % ALPH.length;
+        i = (i + shift) % ALPH.length;
+        i = r[j].w.indexOf(ALPH[i]);
+        i = (i - shift + ALPH.length) % ALPH.length;
+    }
+    return ALPH[i];
+}
+
+async function startCipher() {
+    if (running || !validateRotors()) return;
+
+    const lang = document.getElementById("language").value;
+    const ALPH = lang === "ENG" ? ENG : HEB;
+    const W = lang === "ENG" ? W_eng : W_heb;
+    const R = lang === "ENG" ? R_eng : R_heb;
+
+    let pMap = plugs(ALPH); 
+    if (pMap === null && pbSettings.value.trim() !== "") return;
+
+    running = true;
+    let id = ++runId;
+    let t = userInput.value.toUpperCase().replace(new RegExp(`[^${ALPH}]`, 'g'), "");
+    resultOutput.value = "";
+    
+    let rot = [W[selL.value], W[selM.value], W[selR.value]];
+    let pos = [ALPH.indexOf(posL.value.toUpperCase()||ALPH[0]), ALPH.indexOf(posM.value.toUpperCase()||ALPH[0]), ALPH.indexOf(posR.value.toUpperCase()||ALPH[0])];
+    let ring = [ALPH.indexOf(rngL.value.toUpperCase()||ALPH[0]), ALPH.indexOf(rngM.value.toUpperCase()||ALPH[0]), ALPH.indexOf(rngR.value.toUpperCase()||ALPH[0])];
+    let ref = R[selRef.value];
+
+    for (let c of t) {
+        if (id !== runId) break;
+        step(pos, rot, ALPH);
+        viewL.textContent = ALPH[pos[0]];
+        viewM.textContent = ALPH[pos[1]];
+        viewR.textContent = ALPH[pos[2]];
+        
+        viewR.classList.add("spin");
+        setTimeout(() => viewR.classList.remove("spin"), 300);
+
+        let s = pMap[c] || c;
+        s = enc(s, pos, ring, rot, ref, ALPH);
+        s = pMap[s] || s;
+        
+        resultOutput.value += s;
+        await new Promise(r => setTimeout(r, 400));
+    }
+    running = false;
+}
+
+function killAndReset() {
+    runId++;
+    running = false;
+    userInput.value = resultOutput.value = pbSettings.value = "";
+    selL.value = "I"; selM.value = "II"; selR.value = "III";
+    posL.value = posM.value = posR.value = "A";
+    rngL.value = rngM.value = rngR.value = "A";
+    selRef.value = "B";
+    viewL.textContent = viewM.textContent = viewR.textContent = "A";
+    rotorWarning.style.display = "none";
+}
+</script>
+
+</body>
+</html>
